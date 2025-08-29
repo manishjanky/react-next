@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useSession } from "../hooks/session";
 
 interface Topic {
   title: string;
@@ -28,6 +29,7 @@ const topics: Topic[] = [
 
 export default function CounterComponent() {
   const [count, setCount] = useState(0);
+  const { isExpired } = useSession();
 
   function renderCount() {
     return (
@@ -52,6 +54,7 @@ export default function CounterComponent() {
 
   return (
     <>
+      {isExpired ? <p>Session expired</p> : <p>Session active</p>}
       <button onClick={increment}>Increment</button>
       <br />
       <button onClick={decrement}>Decrement</button>
