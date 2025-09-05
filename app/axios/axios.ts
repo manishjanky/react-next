@@ -5,7 +5,6 @@ const axiosInstance = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
-  transformRequest:(data) => JSON.stringify(data),
 });
 
 axiosInstance.interceptors.request.use(
