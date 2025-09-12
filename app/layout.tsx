@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import AppProvider from "./components/provider";
 import Header from "./components/header";
+import EnvProvider from "./components/env-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -24,6 +25,7 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const authUrl = process.env.NEXTAUTH_URL;
   return (
     <html lang="en">
       <body
@@ -31,6 +33,7 @@ export default function RootLayout({
       >
         <Header />
         <AppProvider>{children}</AppProvider>
+        <EnvProvider authUrl={authUrl}></EnvProvider>
       </body>
     </html>
   );

@@ -2,6 +2,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import JustValidate from "just-validate";
+import { handleSubmit } from "./actions";
 
 // import { validate } from "validate.js";
 // (validate as any).validators.passwordStrength = function (value: string) {
@@ -39,26 +40,6 @@ import JustValidate from "just-validate";
 //     passwordStrength: true,
 //   },
 // };
-const handleSubmit = async (prevState: any, formData: FormData) => {
-  const username = formData.get("username");
-  const password = formData.get("password");
-
-  const response = await fetch("https://dummyjson.com/auth/login", {
-    method: "POST",
-    body: JSON.stringify({ username, password }),
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
-
-  if (response.ok) {
-    // Handle successful login
-    return { success: "Login successful" };
-  } else {
-    // Handle login error
-    return { error: "Login failed" };
-  }
-};
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -91,61 +72,79 @@ export default function LoginForm() {
 
   useEffect(() => {
     if (!formRef.current) return;
-    const validator = new JustValidate(formRef.current);
-    validator
-      .addField("#username", [
-        {
-          rule: "required",
-          errorMessage: "Username is required",
-        },
-        {
-          rule: "maxNumber",
-          value: 20,
-          errorMessage: "Username must be at most 20 characters",
-        },
-        {
-          rule: "minNumber",
-          value: 3,
-          errorMessage: "Username must be at least 3 characters",
-        },
-      ])
-      .addField("#password", [
-        {
-          rule: "required",
-          errorMessage: "Password is required",
-        },
-        {
-          rule: "minNumber",
-          value: 6,
-          errorMessage: "Password must be at least 6 characters",
-        },
-        {
-          rule: "maxNumber",
-          value: 100,
-          errorMessage: "Password must be at most 100 characters",
-        },
-      ]);
-    setValidate(validator);
+    // const validator = new JustValidate(formRef.current);
+    // validator
+    //   .addField("#username", [
+    //     {
+    //       rule: "required",
+    //       errorMessage: "Username is required",
+    //     },
+    //     {
+    //       rule: "maxNumber",
+    //       value: 20,
+    //       errorMessage: "Username must be at most 20 characters",
+    //     },
+    //     {
+    //       rule: "minNumber",
+    //       value: 3,
+    //       errorMessage: "Username must be at least 3 characters",
+    //     },
+    //   ])
+    //   .addField("#password", [
+    //     {
+    //       rule: "required",
+    //       errorMessage: "Password is required",
+    //     },
+    //     {
+    //       rule: "minNumber",
+    //       value: 6,
+    //       errorMessage: "Password must be at least 6 characters",
+    //     },
+    //     {
+    //       rule: "maxNumber",
+    //       value: 100,
+    //       errorMessage: "Password must be at most 100 characters",
+    //     },
+    //   ]);
+    // setValidate(validator);
   }, [formRef]);
 
-  function onsubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function onsubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     // if (!validate) return;
     // const errors = validate.validate();
     // setErrors(errors || {});
     // console.log("Username:", usernameRef?.current?.value);
     // console.log("Password:", passwordRef?.current?.value);
+    const formData = new FormData(event.currentTarget);
+    const result = await fetch("/api/login", {
+      method: "POST",
+      body: formData,
+    });
+    const data = await result.json();
+    console.log("Result:", data);
+    // if (result.error) {
+    //   setErrors({ ...errors, ...result.error });
+    // } else {
+    //   // Handle successful login
+    // }
   }
 
   return (
     <div className="flex flex-col gap-4">
-      <form onSubmit={onsubmit} id="login-form" ref={formRef}>
+      <form
+        onSubmit={onsubmit}
+        id="login-form"
+        ref={formRef}
+        className="p-4 border max-w-md mx-auto rounded"
+      >
         <input
           ref={usernameRef}
           type="text"
           placeholder="Username"
           name="username"
           id="username"
+          className="border p-2 rounded m-2"
         />
         {/* {errors.username && (
           <div className="text-red-500">{errors.username}</div>
@@ -157,6 +156,7 @@ export default function LoginForm() {
           placeholder="Password"
           name="password"
           id="password"
+          className="border p-2 rounded m-2"
         />
         {/* {errors.password && (
           <div className="text-red-500">{errors.password}</div>

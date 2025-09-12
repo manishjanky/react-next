@@ -1,3 +1,5 @@
+import LoginForm from "@/app/(auth)/login/login-form";
+
 export default function LoginPage() {
-  return <div>Login Page</div>;
+  return <LoginForm />;
 }

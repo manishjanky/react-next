@@ -1,31 +1,31 @@
 "use client";
 import { useSelector } from "react-redux";
 import { useAppDispatch } from "../store/store";
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { getProducts, selectProductsState } from "./products-slice";
 
 const ProductImage = lazy(() => import("./product-image"));
 
-export default function ProductsList() {
+export default function ProductsList({ productsList }: { productsList: any }) {
   const dispatch = useAppDispatch();
-
   const { status, products, error } = useSelector(selectProductsState);
+  const [prods, setProds] = useState(productsList || []);
 
-  useEffect(() => {
-    // Dispatch an action to fetch products if needed
-    if (status === "idle") {
-      dispatch(getProducts());
-    }
-  }, []);
+  // useEffect(() => {
+  //   // Dispatch an action to fetch products if needed
+  //   if (status === "idle" && productsList?.length === 0) {
+  //     dispatch(getProducts());
+  //   }
+  // }, []);
 
   return (
     <div className="w-full mx-auto p-4">
       <h1 className="text-2xl font-bold mb-4">Products List</h1>
-      {products.length === 0 ? (
+      {prods.length === 0 ? (
         <p>No products available.</p>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {products.map((product: any) => (
+          {prods.map((product: any) => (
             <div key={product.id} className="border overflow-hidden rounded-lg">
               <Suspense fallback={<div>Loading...</div>}>
                 <ProductImage product={product} />
