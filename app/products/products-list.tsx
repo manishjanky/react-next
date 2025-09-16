@@ -6,17 +6,33 @@ import { getProducts, selectProductsState } from "./products-slice";
 
 const ProductImage = lazy(() => import("./product-image"));
 
-export default function ProductsList({ productsList }: { productsList: any }) {
+export default function ProductsList({ productsList }: { productsList?: any }) {
   const dispatch = useAppDispatch();
   const { status, products, error } = useSelector(selectProductsState);
   const [prods, setProds] = useState(productsList || []);
 
-  // useEffect(() => {
-  //   // Dispatch an action to fetch products if needed
-  //   if (status === "idle" && productsList?.length === 0) {
-  //     dispatch(getProducts());
-  //   }
-  // }, []);
+  const fetchProducts = async () => {
+    try {
+      const result: any = await fetch("/api/products", {
+        cache: "no-store",
+        // headers: {
+        //   Authorization: `Bearer ${JSON.parse(
+        //     sessionStorage.getItem("accessToken") || '""'
+        //   )}`,
+        // },
+      });
+      const data = await result.json();
+      setProds(data.products || []);
+    } catch (err) {
+      console.error("Error fetching products:", err);
+    }
+  };
+  useEffect(() => {
+    // Dispatch an action to fetch products if needed
+   //  if (status === "idle" && productsList?.length === 0) {
+      fetchProducts();
+    // }
+  }, []);
 
   return (
     <div className="w-full mx-auto p-4">

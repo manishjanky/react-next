@@ -1,5 +1,8 @@
 "use server";
 
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+
 export const handleSubmit = async (formData: FormData) => {
   const username = formData.get("username");
   const password = formData.get("password");
@@ -13,11 +16,27 @@ export const handleSubmit = async (formData: FormData) => {
   });
 
   if (response.ok) {
+    const data = await response.json();
     // Handle successful login
-    return {
-      data: await response.json(),
-      htmlContent: "<div>Login Successful</div>",
-    };
+    const cookieStore = await cookies();
+    cookieStore.set("sessionToken", data?.accessToken || "", {
+      httpOnly: true,
+      maxAge: 60 * 60 * 24 * 7, // 1 week
+      sameSite: "lax",
+      path: "/",
+    });
+    cookieStore.set("refreshToken", data?.refreshToken || "", {
+      httpOnly: true,
+      maxAge: 60 * 60 * 24 * 7, // 1 week
+      sameSite: "lax",
+      path: "/",
+    });
+    redirect("/products");
+
+    // return {
+    //   data,
+    //   htmlContent: "<div>Login Successful</div>",
+    // };
   } else {
     // Handle login error
     return { error: "Login failed" };

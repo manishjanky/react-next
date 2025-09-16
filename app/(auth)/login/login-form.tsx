@@ -117,12 +117,21 @@ export default function LoginForm() {
     // console.log("Username:", usernameRef?.current?.value);
     // console.log("Password:", passwordRef?.current?.value);
     const formData = new FormData(event.currentTarget);
-    const result = await fetch("/api/login", {
-      method: "POST",
-      body: formData,
-    });
-    const data = await result.json();
-    console.log("Result:", data);
+    // const result = await fetch("/api/login", {
+    //   method: "POST",
+    //   body: formData,
+    // });
+    const result = await handleSubmit(formData);
+    // const data = await result.json();
+    // sessionStorage.setItem(
+    //   "accessToken",
+    //   JSON.stringify(data.result.data.accessToken)
+    // );
+    // sessionStorage.setItem(
+    //   "refreshToken",
+    //   JSON.stringify(data.result.data.refreshToken)
+    // );
+
     // if (result.error) {
     //   setErrors({ ...errors, ...result.error });
     // } else {
