@@ -33,10 +33,13 @@ export const handleSubmit = async (formData: FormData) => {
     });
     redirect("/products");
 
-    // return {
-    //   data,
-    //   htmlContent: "<div>Login Successful</div>",
-    // };
+    return {
+      success: true,
+      data: {
+        accessToken: data?.accessToken || "",
+        refreshToken: data?.refreshToken || "",
+      },
+    };
   } else {
     // Handle login error
     return { error: "Login failed" };

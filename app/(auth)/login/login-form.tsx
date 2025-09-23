@@ -3,6 +3,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import JustValidate from "just-validate";
 import { handleSubmit } from "./actions";
+import axiosInstance from "@/app/axios/axios";
 
 // import { validate } from "validate.js";
 // (validate as any).validators.passwordStrength = function (value: string) {
@@ -69,6 +70,9 @@ export default function LoginForm() {
   const passwordRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const [validate, setValidate] = useState<JustValidate | null>(null);
+  const [isLoginError, setIsLoginError] = useState<boolean | undefined>(
+    undefined
+  );
 
   useEffect(() => {
     if (!formRef.current) return;
@@ -121,8 +125,10 @@ export default function LoginForm() {
     //   method: "POST",
     //   body: formData,
     // });
-    const result = await handleSubmit(formData);
-    // const data = await result.json();
+    // const result = await handleSubmit(formData);
+    const result = await axiosInstance.post("/auth/login", formData);
+    const data = result.data;
+    setIsLoginError(!data?.success);
     // sessionStorage.setItem(
     //   "accessToken",
     //   JSON.stringify(data.result.data.accessToken)
@@ -183,6 +189,12 @@ export default function LoginForm() {
         {state?.success && (
           <div className="text-green-500">{state.success}</div>
         )} */}
+
+        {isLoginError === true && (
+          <div className="text-red-500" data-testid="login-error">
+            Login failed. Please try again.
+          </div>
+        )}
       </form>
     </div>
   );
